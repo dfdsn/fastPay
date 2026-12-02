@@ -22,7 +22,8 @@ import tech.malyah.fastpay.identity.Permission;
  * <li>Gerente: toda a operação, inclusive devolução, débito, regularização e invalidação de recebimento externo
  * (não delegáveis); vê a equipe e delega a garçons; vê a configuração da unidade sem alterá-la (H14).
  * <li>Administrador do estabelecimento: tudo do gerente (exerce gerente) e o que é exclusivo dele: equipe,
- * conta PSP, autorização de suporte, catálogo e setores (H13) e configuração da unidade, como o logo (FR-67).
+ * conta PSP, autorização de suporte, catálogo e setores (H13), configuração da unidade, como o logo (FR-67), e
+ * consulta do plano e das condições comerciais com a fastPay (H38, FR-49: gerente não gere assinatura).
  * </ul>
  */
 public final class AccessPolicy {
@@ -39,7 +40,7 @@ public final class AccessPolicy {
 
     private static final Set<Permission> MANAGER = EnumSet.complementOf(
             EnumSet.of(GERIR_EQUIPE, CONECTAR_CONTA_PSP, AUTORIZAR_SUPORTE, GERIR_CATALOGO,
-                    CONFIGURAR_ESTABELECIMENTO));
+                    CONFIGURAR_ESTABELECIMENTO, VER_CONDICOES_COMERCIAIS));
 
     private static final Map<MembershipRole, Set<Permission>> BY_ROLE = Map.of(
             MembershipRole.GARCOM, EnumSet.of(OPERAR_COMANDA, ATENDER_PROBLEMA),

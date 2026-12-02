@@ -8,6 +8,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { RouterLink } from '@angular/router';
 
 import { problemCode } from '../session/unit-context.service';
 import { Establishment, EstablishmentsService, invitationLabel } from './establishments.service';
@@ -17,7 +18,7 @@ type ListState = 'loading' | 'ready' | 'forbidden' | 'signed-out' | 'error';
 /**
  * Área do admin fastPay (H10, FR-01, FR-02): cadastrar estabelecimento (nome, e-mail do dono e CNPJ opcional)
  * em configuração, acompanhar o convite do dono e reenviá-lo. Cadastrar não ativa a unidade nem cobra
- * mensalidade.
+ * mensalidade. Daqui saem a tabela de planos e as condições comerciais de cada unidade (H38).
  */
 @Component({
   selector: 'fp-establishments-page',
@@ -29,9 +30,11 @@ type ListState = 'loading' | 'ready' | 'forbidden' | 'signed-out' | 'error';
     MatFormFieldModule,
     MatInputModule,
     MatProgressSpinnerModule,
+    RouterLink,
   ],
   template: `
     <h1>Estabelecimentos</h1>
+    <p><a routerLink="/admin/planos">Tabela de planos</a></p>
     @if (listState() === 'forbidden') {
       <p role="alert">Esta área é exclusiva da equipe fastPay.</p>
     } @else if (listState() === 'signed-out') {
@@ -119,8 +122,11 @@ type ListState = 'loading' | 'ready' | 'forbidden' | 'signed-out' | 'error';
                       }
                     </p>
                   </mat-card-content>
-                  @if (item.ownerInvitation?.status !== 'ACEITO') {
-                    <mat-card-actions>
+                  <mat-card-actions>
+                    <a mat-stroked-button [routerLink]="['/admin/estabelecimentos', item.id, 'condicoes']">
+                      Condições comerciais de {{ item.name }}
+                    </a>
+                    @if (item.ownerInvitation?.status !== 'ACEITO') {
                       <button
                         mat-stroked-button
                         type="button"
@@ -129,8 +135,8 @@ type ListState = 'loading' | 'ready' | 'forbidden' | 'signed-out' | 'error';
                       >
                         Reenviar convite para {{ item.name }}
                       </button>
-                    </mat-card-actions>
-                  }
+                    }
+                  </mat-card-actions>
                 </mat-card>
               </li>
             }

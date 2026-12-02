@@ -32,7 +32,8 @@ public enum Permission {
     AUTORIZAR_SUPORTE("Autorizar acesso temporário do suporte", false),
     GERIR_CATALOGO("Cadastrar produtos, categorias, setores e fotos", false),
     VER_CONFIGURACAO("Ver a configuração da unidade (serviço, couvert, desconto, atendimento, saída e dia)", false),
-    CONFIGURAR_ESTABELECIMENTO("Configurar o estabelecimento, inclusive o logo", false);
+    CONFIGURAR_ESTABELECIMENTO("Configurar o estabelecimento, inclusive o logo", false),
+    VER_CONDICOES_COMERCIAIS("Consultar plano e condições comerciais com a fastPay", false);
 
     private final String label;
     private final boolean delegable;

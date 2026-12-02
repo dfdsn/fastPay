@@ -72,6 +72,19 @@ export const routes: Routes = [
       import('./platform-admin/establishments-page').then((m) => m.EstablishmentsPage),
   },
   {
+    path: 'admin/planos',
+    title: 'Planos · fastPay',
+    canActivate: [signedInGuard],
+    loadComponent: () => import('./billing/plans-page').then((m) => m.PlansPage),
+  },
+  {
+    path: 'admin/estabelecimentos/:id/condicoes',
+    title: 'Condições comerciais · fastPay',
+    canActivate: [signedInGuard],
+    loadComponent: () =>
+      import('./billing/unit-conditions-page').then((m) => m.UnitConditionsPage),
+  },
+  {
     path: 'unidades',
     title: 'Escolha a unidade · fastPay',
     canActivate: [signedInGuard],
@@ -136,6 +149,13 @@ export const routes: Routes = [
     title: 'Logo da unidade · fastPay',
     canActivate: [signedInGuard, unitSelectedGuard],
     loadComponent: () => import('./branding/branding-page').then((m) => m.BrandingPage),
+  },
+  {
+    path: 'plano',
+    title: 'Plano e condições · fastPay',
+    canActivate: [signedInGuard, unitSelectedGuard],
+    loadComponent: () =>
+      import('./billing/owner-conditions-page').then((m) => m.OwnerConditionsPage),
   },
   {
     path: 'acesso-de-suporte',

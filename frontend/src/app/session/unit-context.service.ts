@@ -31,7 +31,8 @@ export type Permission =
   | 'AUTORIZAR_SUPORTE'
   | 'GERIR_CATALOGO'
   | 'VER_CONFIGURACAO'
-  | 'CONFIGURAR_ESTABELECIMENTO';
+  | 'CONFIGURAR_ESTABELECIMENTO'
+  | 'VER_CONDICOES_COMERCIAIS';
 
 export interface UnitView {
   establishmentId: string;
