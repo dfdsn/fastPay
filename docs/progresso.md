@@ -70,6 +70,8 @@ Histórias aguardando revisão: **H01 e H02** (PR #2 aberto, CI verde). Próximo
 
 **H19 (04/11/2026):** Diego pediu "pode começar" no thread do projeto (H19 era a próxima elegível: H18 concluída e gate D-04 resolvida). Feita em `feature/H19-lote-producao`, a partir de `develop` (`a3a1885`). Diego aprovou a T-03 da H19 em 04/11/2026 (cartão no thread) e fez o merge do PR #26 na mesma data (`1bdfa6e`). **Concluída.** Detalhes no registro da H19.
 
+**CI Docker Hub (02/12/2026):** Diego pediu que todo merge em `main` atualize as imagens nos repositórios públicos do Docker Hub. Feito em `feature/ci-dockerhub`, a partir de `develop` (`2d7e5f3`): job `dockerhub` em `.github/workflows/ci.yml`, só em push para `main` e depois de backend, frontend e smoke verdes; publica `dfdsn/fastpay-api` (backend) e `dfdsn/fastpay-web` (frontend) com `latest` e `sha-<commit>`. `dfdsn/fastpay-client` fica sem imagem até existir um app separado (aguardando confirmação de Diego). Diego cria os segredos `DOCKERHUB_USERNAME` e `DOCKERHUB_TOKEN`. Só exercitado no primeiro merge em `main`.
+
 ## Estados
 
 Não iniciada → em andamento → aguardando validação ou revisão → concluída. Bloqueada quando falta pré-requisito concreto. Aguardando revisão inclui PR aberto; concluída só após checks e merge develop verificados. Uma release possui registro separado do estado das histórias. Progresso inicialmente sem agente/branch/commit/PR.
