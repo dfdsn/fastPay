@@ -1,4 +1,5 @@
-# CI do fastPay (H02). Testa PRs e pushes; publica imagens privadas no GHCR só em push para develop/main.
+# CI do fastPay (H02). Testa PRs e pushes; publica imagens privadas no GHCR só em push para develop/main e, em push
+# para main, as imagens públicas no Docker Hub (dfdsn/fastpay-api e dfdsn/fastpay-web).
 # Não há deploy automático: implantação é manual por versão aprovada (especificação §12/§15).
 # Actions fixadas por SHA de commit (comentário mostra a tag); contêineres de job fixados por digest.
 name: CI
@@ -133,3 +134,62 @@ jobs:
           push: ${{ env.PUBLISH == 'true' }}
           tags: ${{ steps.meta-frontend.outputs.tags }}
           labels: ${{ steps.meta-frontend.outputs.labels }}
+
+  # Docker Hub (pedido de Diego, 02/12/2026): a cada push em main (merge de release/x.y.z ou hotfix), depois de
+  # backend, frontend e smoke verdes, publica as imagens públicas dfdsn/fastpay-api (backend) e dfdsn/fastpay-web
+  # (frontend único: telas da equipe e do cliente). Tags: latest e
+  # sha-<commit>. Segredos do repositório: DOCKERHUB_USERNAME e DOCKERHUB_TOKEN (token de acesso com Read & Write).
+  dockerhub:
+    name: Docker Hub (main)
+    needs: [images]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      DOCKERHUB_NAMESPACE: dfdsn
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Login no Docker Hub
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Metadados api
+        id: meta-api
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: docker.io/${{ env.DOCKERHUB_NAMESPACE }}/fastpay-api
+          tags: |
+            type=raw,value=latest
+            type=sha,format=long
+      - name: Metadados web
+        id: meta-web
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: docker.io/${{ env.DOCKERHUB_NAMESPACE }}/fastpay-web
+          tags: |
+            type=raw,value=latest
+            type=sha,format=long
+      - name: Imagem api (backend)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: backend
+          file: infra/backend.Dockerfile
+          build-args: FASTPAY_REVISION=${{ github.sha }}
+          push: true
+          tags: ${{ steps.meta-api.outputs.tags }}
+          labels: ${{ steps.meta-api.outputs.labels }}
+      - name: Imagem web (frontend)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: frontend
+          file: infra/frontend.Dockerfile
+          build-args: FASTPAY_REVISION=${{ github.sha }}
+          push: true
+          tags: ${{ steps.meta-web.outputs.tags }}
+          labels: ${{ steps.meta-web.outputs.labels }}
