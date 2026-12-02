@@ -50,6 +50,9 @@ import { UnitContextService, can, roleLabel } from './unit-context.service';
             @if (canAuthorizeSupport()) {
               <a mat-stroked-button routerLink="/acesso-de-suporte">Acesso de suporte</a>
             }
+            @if (canSeeConditions()) {
+              <a mat-stroked-button routerLink="/plano">Plano e condições</a>
+            }
           </nav>
         }
       </mat-card-content>
@@ -89,6 +92,9 @@ export class UnitHomePage {
   protected readonly canAuthorizeSupport = computed(() => can(this.unit(), 'AUTORIZAR_SUPORTE'));
   protected readonly canSeeSettings = computed(() => can(this.unit(), 'VER_CONFIGURACAO'));
   protected readonly canConfigure = computed(() => can(this.unit(), 'CONFIGURAR_ESTABELECIMENTO'));
+  protected readonly canSeeConditions = computed(() =>
+    can(this.unit(), 'VER_CONDICOES_COMERCIAIS'),
+  );
   protected readonly branding = signal<BrandingView | null>(null);
 
   constructor() {

@@ -70,6 +70,8 @@ Histórias aguardando revisão: **H01 e H02** (PR #2 aberto, CI verde). Próximo
 
 **H19 (04/11/2026):** Diego pediu "pode começar" no thread do projeto (H19 era a próxima elegível: H18 concluída e gate D-04 resolvida). Feita em `feature/H19-lote-producao`, a partir de `develop` (`a3a1885`). Diego aprovou a T-03 da H19 em 04/11/2026 (cartão no thread) e fez o merge do PR #26 na mesma data (`1bdfa6e`). **Concluída.** Detalhes no registro da H19.
 
+**H38 (02/12/2026):** Diego pediu "Pode seguir com a proxima historia" no thread do projeto. H30 continua bloqueada (depende de H05/H06 e do gate P-01: credenciais do Mercado Pago ainda não chegaram) e, por ela, H31–H37 e H39–H43; H38 (planos e condições, depende só de H10 e H11, sem gate) é a menor elegível. Diego aprovou a T-03 da H38 no cartão do thread em 02/12/2026 ("Aprovar como proposto"). Feita em `feature/H38-planos-condicoes`, a partir de `develop` (`2d7e5f3`). **Aguardando revisão.** Detalhes no registro da H38.
+
 ## Estados
 
 Não iniciada → em andamento → aguardando validação ou revisão → concluída. Bloqueada quando falta pré-requisito concreto. Aguardando revisão inclui PR aberto; concluída só após checks e merge develop verificados. Uma release possui registro separado do estado das histórias. Progresso inicialmente sem agente/branch/commit/PR.
@@ -115,7 +117,7 @@ Não iniciada → em andamento → aguardando validação ou revisão → conclu
 | H35 | Devolução integrada atribuída ou livre | Não iniciada | Sem evidência; ver dependências/gates no backlog |
 | H36 | Devolução externa com evidências | Não iniciada | Sem evidência; ver dependências/gates no backlog |
 | H37 | Conciliação financeira e chargeback | Não iniciada | Sem evidência; ver dependências/gates no backlog |
-| H38 | Planos e condições com vigência | Não iniciada | Sem evidência; ver dependências/gates no backlog |
+| H38 | Planos e condições com vigência | Aguardando revisão | Branch `feature/H38-planos-condicoes`, PR para `develop` ([evidência](evidencias/H38-planos-condicoes.md)); T-03 da H38 aprovada por Diego em 02/12/2026 |
 | H39 | Checklist e ativação pelo admin fastPay | Não iniciada | Sem evidência; ver dependências/gates no backlog |
 | H40 | Mensalidade Pix e comissão por pagamento | Não iniciada | Sem evidência; ver dependências/gates no backlog |
 | H41 | Suspensão, cancelamento e reativação | Não iniciada | Sem evidência; ver dependências/gates no backlog |
@@ -757,6 +759,27 @@ Não iniciada → em andamento → aguardando validação ou revisão → conclu
 - Decisões novas/alteradas: T-03 da H29 proposta em 07/11/2026 (cartão no thread da H29), aguardando Diego.
 - Bloqueios / quem resolve: resposta de Diego à T-03 da H29; seguem sem resposta as T-03 da H25 e da H26. H05/H06 aguardam as credenciais do Mercado Pago (Diego).
 - Próximo passo concreto: registrar a resposta de Diego à T-03 da H29. Próxima candidata: H30 depende de H05/H06 e do gate P-01 (credenciais do Mercado Pago); só quando Diego pedir.
+
+### H38 — Planos e condições com vigência
+
+- História e estado: H38, **aguardando revisão** (PR aberto para `develop`). Dependências H10 e H11 concluídas; sem gate. Diego pediu "Pode seguir com a proxima historia" em 02/12/2026; H30 e as que dependem dela seguem bloqueadas pelo P-01 (Mercado Pago), e a H38 é a menor elegível.
+- Data/hora e agente: 02/12/2026, Claude Code (sessão em nuvem, a partir do GitHub).
+- Objetivo e critérios atendidos:
+  - Planos Inicial R$ 100 + 1%, Pro R$ 200 + 0,6% e Premium R$ 400 + 0,3%, com as mesmas funções (PRD §13.1), na tabela inicial (V26).
+  - A plataforma (admin fastPay) gerencia as condições de cada estabelecimento, da tabela ou negociadas com motivo; o dono consulta (FR-49).
+  - Histórico e vigência futura: cada condição tem data de início (hoje ou futura, nunca retroativa), uma por data; a agendada pode ser cancelada com motivo antes de começar; vigente e passadas nunca mudam.
+  - Alteração da tabela não muda contratos antigos: versões novas da tabela só com início a partir de amanhã, e a condição guarda cópia dos valores.
+  - Gerente sem gestão de assinatura: só o administrador do estabelecimento (`VER_CONDICOES_COMERCIAIS`) consulta; gerente, garçom e produção recebem 403.
+  - Validação exigida: datas (início hoje/futuro, encerramento no dia anterior ao seguinte, cancelamento só antes do início), comissão original preservada (a condição vigente no dia não muda com condições ou tabelas posteriores) e acesso indevido negado (papéis, outra unidade e RLS).
+- Critérios faltantes / motivo: "ciclo" no sentido de competência de mensalidade e comissão gravada por pagamento são da H40 (dependem de H06/P-01); aqui fica o contrato `CommercialConditions.inEffectInCurrentUnit(dia)`, que a H40 chama no início do ciclo e no pagamento. Ativação e exigência de condição antes de ativar são da H39.
+- Branch e commit reais: `feature/H38-planos-condicoes` (a partir de `develop` `2d7e5f3`).
+- PR, checks e merge real: PR para `develop` aberto em 02/12/2026; merge pendente (Diego).
+- Arquivos/migrations/contratos: `V26__planos_e_condicoes_comerciais.sql`; módulo novo `billing` (`CommercialConditions`, `Plan`, `domain.ConditionRules`, `infrastructure.JdbcBillingStore`, `web.BillingController`); `identity.Permission.VER_CONDICOES_COMERCIAIS`; frontend `billing/*` (telas `/admin/planos`, `/admin/estabelecimentos/:id/condicoes`, `/plano`); especificação §6; decisões T-03; [evidência](evidencias/H38-planos-condicoes.md).
+- Testes: ver a evidência (backend no contêiner Temurin 25 com PostgreSQL real; frontend no contêiner Node 24.18.0).
+- Testes não executados e por quê: `compose-smoke.sh` e imagens (CI do PR); E2E Playwright (não configurado).
+- Decisões novas/alteradas: T-03 da H38 aprovada por Diego em 02/12/2026 (cartão no thread "Desenvolver próxima história e CI Docker Hub").
+- Bloqueios / quem resolve: revisão e merge do PR por Diego. H05/H06 aguardam as credenciais do Mercado Pago (Diego).
+- Próximo passo concreto: Diego revisa e faz o merge; depois, reconciliar o progresso com o hash real. Próxima candidata elegível: H44 (gate P-11 na parte histórica), só quando Diego pedir.
 
 ## Registro de release (ainda nenhum)
 

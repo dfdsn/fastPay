@@ -55,7 +55,9 @@ class AccessPolicyTest {
             Map.entry(Permission.GERIR_CATALOGO, List.of(false, false, false, true)),
             // H14: gerente consulta a configuração da unidade, só o administrador altera.
             Map.entry(Permission.VER_CONFIGURACAO, List.of(false, false, true, true)),
-            Map.entry(Permission.CONFIGURAR_ESTABELECIMENTO, List.of(false, false, false, true)));
+            Map.entry(Permission.CONFIGURAR_ESTABELECIMENTO, List.of(false, false, false, true)),
+            // H38 (FR-49): só o dono consulta as condições comerciais; gerente não gere assinatura.
+            Map.entry(Permission.VER_CONDICOES_COMERCIAIS, List.of(false, false, false, true)));
 
     // "Permissão específica" na coluna do garçom (PRD §4.2): o que gerente e administrador podem delegar.
     private static final Set<Permission> DELEGAVEIS = EnumSet.of(Permission.CONCLUIR_PROBLEMA, Permission.CANCELAR_ITEM,
